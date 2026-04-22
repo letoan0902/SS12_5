@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${(editMode ? 'Cap nhat bac si' : 'Them moi bac si') + ' - ' + configInfo.applicationTitle}">
+        Doctor Form
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page page-form">
+<main class="shell shell--form">
+    <section class="form-grid">
+        <div class="form-panel">
+            <div class="section-heading">
+                <p class="eyebrow" th:text="${editMode ? 'Update Doctor' : 'Create Doctor'}">Create Doctor</p>
+                <h1 th:text="${editMode ? 'Cap nhat thong tin bac si' : 'Them moi bac si'}">Them moi bac si</h1>
+                <p>
+                    Dien day du ma bac si, ten, chuyen khoa, nam kinh nghiem, so dien thoai,
+                    dia chi, ngay vao lam va avatar.
+                </p>
+            </div>
+
+            <form class="doctor-form"
+                  th:object="${doctorForm}"
+                  th:action="${editMode} ? @{/doctors/edit/{doctorCode}(doctorCode=${currentDoctorCode})} : @{/doctors}"
+                  method="post">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="doctorCode">Ma bac si</label>
+                        <input id="doctorCode" type="text" th:field="*{doctorCode}" placeholder="DOC-005">
+                        <small class="field-error" th:if="${#fields.hasErrors('doctorCode')}" th:errors="*{doctorCode}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="fullName">Ten bac si</label>
+                        <input id="fullName" type="text" th:field="*{fullName}" placeholder="Nhap ho va ten">
+                        <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="specialty">Chuyen khoa</label>
+                        <input id="specialty" type="text" th:field="*{specialty}" placeholder="Vi du: Da lieu">
+                        <small class="field-error" th:if="${#fields.hasErrors('specialty')}" th:errors="*{specialty}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="yearsOfExperience">Nam kinh nghiem</label>
+                        <input id="yearsOfExperience" type="number" min="0" th:field="*{yearsOfExperience}">
+                        <small class="field-error" th:if="${#fields.hasErrors('yearsOfExperience')}"
+                               th:errors="*{yearsOfExperience}"></small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="phoneNumber">So dien thoai</label>
+                        <input id="phoneNumber" type="text" th:field="*{phoneNumber}" placeholder="0xxxxxxxxx">
+                        <small class="field-error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="startDate">Ngay vao lam</label>
+                        <input id="startDate" type="date" th:field="*{startDate}">
+                        <small class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></small>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="address">Dia chi</label>
+                    <textarea id="address" rows="3" th:field="*{address}" placeholder="Nhap dia chi lien he"></textarea>
+                    <small class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></small>
+                </div>
+
+                <div class="field">
+                    <label for="avatarPath">Anh dai dien</label>
+                    <select id="avatarPath" th:field="*{avatarPath}">
+                        <option th:each="avatar : ${availableAvatars}"
+                                th:value="${avatar}"
+                                th:text="${avatar.replace('/images/doctors/', '')}">
+                            doctor-linh.svg
+                        </option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('avatarPath')}" th:errors="*{avatarPath}"></small>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-accent" type="submit" th:text="${editMode ? 'Luu cap nhat' : 'Them bac si'}">
+                        Them bac si
+                    </button>
+                    <a class="btn btn-secondary" th:href="@{/}">Quay lai danh sach</a>
+                </div>
+            </form>
+        </div>
+
+        <aside class="preview-card">
+            <div class="avatar-preview">
+                <img id="avatarPreview"
+                     th:src="@{${doctorForm.avatarPath}}"
+                     alt="Avatar preview">
+            </div>
+
+            <div class="helper-card">
+                <p class="eyebrow">Live Config</p>
+                <h2 th:text="${configInfo.hospitalName}">City General Hospital</h2>
+                <dl class="config-list">
+                    <div>
+                        <dt>Department</dt>
+                        <dd th:text="${configInfo.departmentName}">Human Resources Department</dd>
+                    </div>
+                    <div>
+                        <dt>Hotline</dt>
+                        <dd th:text="${configInfo.hotline}">1900 6868</dd>
+                    </div>
+                    <div>
+                        <dt>Port</dt>
+                        <dd th:text="${configInfo.serverPort}">8081</dd>
+                    </div>
+                    <div>
+                        <dt>Context Path</dt>
+                        <dd th:text="${configInfo.contextPath}">/med-manager</dd>
+                    </div>
+                </dl>
+                <p class="helper-note">
+                    Cac gia tri tren duoc doc tu <code>application.properties</code> thong qua <code>@Value</code>.
+                </p>
+            </div>
+        </aside>
+    </section>
+</main>
+
+<script th:inline="javascript">
+    const avatarSelect = document.getElementById('avatarPath');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const applicationRoot = /*[[@{/}]]*/ '/';
+
+    if (avatarSelect && avatarPreview) {
+        const updatePreview = () => {
+            const avatarPath = avatarSelect.value.startsWith('/') ? avatarSelect.value.substring(1) : avatarSelect.value;
+            avatarPreview.src = applicationRoot + avatarPath;
+        };
+
+        avatarSelect.addEventListener('change', updatePreview);
+        updatePreview();
+    }
+</script>
+</body>
+</html>
